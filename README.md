@@ -11,6 +11,7 @@
 > `100%` of this standalone repository (`pacioli-solana-veritas`) was designed and built **from scratch starting December 4, 2026** (within the Dec 1 – Dec 15, 2026 build window) under the open-source **Apache-2.0** license. Market & on-chain pool data are proudly **[Powered by CoinGecko API](https://www.coingecko.com/en/api)**.
 >
 > - **🌐 Live Production Dashboard:** https://pacioli-solana-veritas-952479300704.europe-west1.run.app
+> - **🎬 2-Minute Live Mainnet Demo Video:** https://youtu.be/A9b-Zkux4d8
 > - **🤖 Live Streamable HTTP MCP Server:** `https://pacioli-solana-veritas-952479300704.europe-west1.run.app/mcp` (`/.well-known/mcp.json`)
 
 ![Pacioli Solana & CoinGecko Veritas — Live Mainnet Treasury & DEX Audit](./docs/dashboard-live-mainnet.png)
