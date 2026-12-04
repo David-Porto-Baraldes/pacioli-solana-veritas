@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pacioli Solana Veritas — Zero-Float Rational Analytics &amp; MCP</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --panel: #0e1522;
+      --panel-alt: #131d2e;
+      --border: #1f2e47;
+      --gold: #e8b954;
+      --emerald: #14f195;
+      --cg-lime: #8dc63f;
+      --purple: #9945ff;
+      --text: #eef3fb;
+      --muted: #8ea0bc;
+      --danger: #ff6b6b;
+      --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 15% 0%, #122038 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    a { color: var(--emerald); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    /* Top Header */
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .brand-badge {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--gold); background: rgba(232,185,84,0.1);
+      border: 1px solid rgba(232,185,84,0.35); padding: 4px 10px; border-radius: 999px; margin-bottom: 6px;
+    }
+    h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .cg-badge {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 8px;
+      background: rgba(141,198,63,0.12); border: 1px solid rgba(141,198,63,0.4);
+      color: #c5f084; font-size: 12px; font-weight: 600;
+    }
+    .btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--panel-alt); color: var(--text);
+      padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 600; transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #14f195 0%, #0bbf74 100%);
+      color: #04130c; border-color: transparent;
+    }
+    .btn-solana {
+      background: linear-gradient(135deg, var(--purple) 0%, #6d28d9 100%);
+      color: #fff; border-color: transparent;
+    }
+    .btn-gold {
+      background: rgba(232,185,84,0.16); color: var(--gold); border-color: rgba(232,185,84,0.45);
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+    }
+    .card-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .card-title { margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill {
+      cursor: pointer; font-size: 12px; padding: 5px 11px; border-radius: 999px;
+      background: var(--panel-alt); border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill:hover, .pill.active { color: var(--emerald); border-color: var(--emerald); background: rgba(20,241,149,0.08); }
+
+    .input-row { display: grid; grid-template-columns: 1fr 190px auto; gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 780px) { .input-row { grid-template-columns: 1fr; } }
+    input, select {
+      background: #080d16; border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 8px; font-family: var(--mono); font-size: 13px; width: 100%;
+    }
+    input:focus { outline: none; border-color: var(--emerald); }
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi {
+      background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-family: var(--mono); font-size: 19px; font-weight: 700; margin-top: 4px; color: var(--text); word-break: break-all; }
+    .kpi-sub { font-family: var(--mono); font-size: 11px; color: var(--gold); margin-top: 4px; word-break: break-all; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #0a101b; color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 11px; }
+    td.mono { font-family: var(--mono); }
+    tr:last-child td { border-bottom: none; }
+
+    /* Cryptographic Receipt Box */
+    .attest-box {
+      margin-top: 16px; background: rgba(20,241,149,0.05); border: 1px solid rgba(20,241,149,0.28);
+      border-radius: 10px; padding: 14px 16px;
+    }
+    .code-line {
+      font-family: var(--mono); font-size: 11.5px; color: #b9d0ef; word-break: break-all;
+      background: #060a11; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); margin-top: 6px;
+    }
+    .badge-ok {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(20,241,149,0.16); color: var(--emerald); border: 1px solid rgba(20,241,149,0.4);
+    }
+    .badge-warn {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(232,185,84,0.16); color: var(--gold); border: 1px solid rgba(232,185,84,0.4);
+    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 920px) { .two-col { grid-template-columns: 1fr; } }
+    .status-msg { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    footer {
+      margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-badge">⚖️ Exact-Rational Q · RFC 6962 Merkle · Streamable MCP</div>
+        <h1>Pacioli Solana &amp; CoinGecko Veritas</h1>
+        <p class="subtitle">Zero-Float On-Chain Treasury Auditing, CEX/DEX Basis Integrity &amp; Cryptographic Receipts for Humans &amp; AI Agents</p>
+      </div>
+      <div class="header-actions">
+        <a class="cg-badge" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">
+          🦎 Data Powered by CoinGecko API
+        </a>
+        <button id="btnConnectWallet" class="btn btn-solana" onclick="connectSolanaWallet()">
+          ◎ Connect Solana Wallet
+        </button>
+        <button id="btnSignOwnership" class="btn btn-gold" style="display:none;" onclick="signWalletChallenge()">
+          ✍️ Sign Ed25519 Ownership Proof
+        </button>
+      </div>
+    </header>
+
+    <div id="walletBanner" class="card" style="display:none; padding: 13px 18px; border-color: rgba(153,69,255,0.5);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div style="font-size:13px;">
+          <strong>Connected Solana Wallet:</strong>
+          <span id="connectedAddr" style="font-family:var(--mono); color:var(--emerald);"></span>
+          <span id="sigStatusBadge" style="margin-left:8px;"></span>
+        </div>
+        <button class="btn" style="padding:5px 11px; font-size:12px;" onclick="auditConnectedWallet()">Audit My Wallet</button>
+      </div>
+    </div>
+
+    <!-- PANEL 1: SOLANA TREASURY DOUBLE-ENTRY AUDIT -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">🏛️ 1. Live Solana Mainnet Treasury &amp; Pacioli Double-Entry Audit (Zero-Float)</h2>
+        <span id="apiModeBadge" class="badge-ok">CoinGecko + Solana Mainnet RPC</span>
+      </div>
+      <div class="pill-row">
+        <span class="pill active" onclick="selectPreset('5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1', this)">Raydium AMM Vault (Mainnet)</span>
+        <span class="pill" onclick="selectPreset('Du3Ysj1wKbxPKkuPPnvzQLQh8oMSVifs3jGZjJWXFmHN', this)">Marinade Reserve Authority</span>
+        <span class="pill" onclick="selectPreset('9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM', this)">Institutional Treasury Benchmark</span>
+      </div>
+      <div class="input-row">
+        <input id="walletInput" type="text" value="5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1" placeholder="Enter any 32-byte Base58 Solana Mainnet wallet or vault address..." />
+        <input id="liabilitiesInput" type="text" value="0" placeholder="Declared Debt USD (0)" title="Declared Liabilities in USD (Exact Decimal)" />
+        <button id="btnRunTreasury" class="btn btn-primary" onclick="runTreasuryAudit()">⚡ Audit On-Chain Treasury</button>
+      </div>
+      <div id="treasuryStatus" class="status-msg">Ready — click "Audit On-Chain Treasury" to fetch confirmed Solana lamports/SPL balances &amp; exact CoinGecko prices.</div>
+
+      <div id="treasuryResult" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Total On-Chain Assets (USD)</div>
+            <div id="kpiAssets" class="kpi-val">—</div>
+            <div id="kpiAssetsFrac" class="kpi-sub">Exact Q: —</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Net Equity (Assets − Debt)</div>
+            <div id="kpiEquity" class="kpi-val">—</div>
+            <div id="kpiResidual" class="kpi-sub">Residual: 0/1</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">HHI Concentration (0–10,000)</div>
+            <div id="kpiHhi" class="kpi-val">—</div>
+            <div id="kpiTier" class="kpi-sub">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Confirmed Solana Slot &amp; Drift Saved</div>
+            <div id="kpiSlot" class="kpi-val">—</div>
+            <div id="kpiDrift" class="kpi-sub">—</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Raw Atomic Units</th>
+                <th>Exact Quantity</th>
+                <th>CoinGecko Spot (USD)</th>
+                <th>Exact Value (USD)</th>
+                <th>Weight (p/q)</th>
+                <th>24h Vol Impact (bps)</th>
+              </tr>
+            </thead>
+            <tbody id="positionsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="attest-box">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <strong style="color:var(--emerald);">🔐 Cryptographic Pacioli Receipt (RFC 6962 Merkle + Ed25519 + &lt;300B MTC)</strong>
+              <span id="verifyBadge" style="margin-left:8px;"></span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-gold" style="padding:6px 12px; font-size:12px;" onclick="verifyCurrentReceipt()">✓ Verify Cryptographic Proof</button>
+              <button class="btn" style="padding:6px 12px; font-size:12px;" onclick="downloadReceipt()">⬇ Download JSON Receipt</button>
+            </div>
+          </div>
+          <div id="receiptHashes" class="code-line"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TWO COLUMNS: SPOT vs DEX + IEEE754 & MCP -->
+    <div class="two-col">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">📊 2. CoinGecko Global Spot vs Solana DEX Pool Integrity</h2>
+        </div>
+        <div class="pill-row" id="dexPills">
+          <span class="pill active" onclick="runDexAudit('solana', this)">SOL</span>
+          <span class="pill" onclick="runDexAudit('jupiter-exchange-solana', this)">JUP</span>
+          <span class="pill" onclick="runDexAudit('raydium', this)">RAY</span>
+          <span class="pill" onclick="runDexAudit('bonk', this)">BONK</span>
+          <span class="pill" onclick="runDexAudit('jito-governance-token', this)">JTO</span>
+          <span class="pill" onclick="runDexAudit('pyth-network', this)">PYTH</span>
+          <span class="pill" onclick="runDexAudit('dogwifcoin', this)">WIF</span>
+          <span class="pill" onclick="runDexAudit('usd-coin', this)">USDC</span>
+        </div>
+        <div id="dexStatus" class="status-msg">Select any Solana ecosystem token to cross-verify CoinGecko global VWAP vs live on-chain DEX pool reserves.</div>
+        <div id="dexResult" style="display:none; margin-top:12px;">
+          <div class="kpi-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="kpi">
+              <div class="kpi-label">CoinGecko Spot VWAP</div>
+              <div id="dexSpot" class="kpi-val">—</div>
+              <div id="dexVol" class="kpi-sub">—</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Solana Top DEX Pool</div>
+              <div id="dexPoolPrice" class="kpi-val">—</div>
+              <div id="dexSpread" class="kpi-sub">—</div>
+            </div>
+          </div>
+          <div id="dexMeta" class="code-line"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">🤖 3. Streamable HTTP MCP Server &amp; IEEE-754 Drift Lab</h2>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">
+          AI Agents connect directly to <code style="color:var(--emerald);">POST /mcp</code> (JSON-RPC 2.0, Zero-Auth) to invoke 4 deterministic read-only tools without IEEE-754 float hallucinations.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <button class="btn btn-gold" onclick="probeMcpTools()">🔌 Test Live /mcp (tools/list)</button>
+          <button class="btn" onclick="probeFloatDrift()">🔬 Run 24-Hop IEEE-754 Drift Proof</button>
+        </div>
+        <pre id="mcpOutput" class="code-line" style="max-height:230px; overflow:auto; margin:0; white-space:pre-wrap;">Click "Test Live /mcp" to inspect the JSON-RPC 2.0 tool schemas exposed to AI agents.</pre>
+      </section>
+    </div>
+
+    <footer>
+      <div>
+        <strong>Pacioli Solana &amp; CoinGecko Veritas v1.0.0</strong> · Open-Source <code>Apache-2.0</code> · Forged December 2026
+      </div>
+      <div>
+        Market &amp; DEX data <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko API</a> · On-chain state via Solana JSON-RPC
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+    let currentReceipt = null;
+    let connectedPubkey = null;
+
+    function escHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function bytesToB58(bytes) {
+      let zeros = 0;
+      while (zeros < bytes.length && bytes[zeros] === 0) zeros++;
+      let num = 0n;
+      for (const b of bytes) num = (num << 8n) + BigInt(b);
+      let out = "";
+      while (num > 0n) {
+        const rem = Number(num % 58n);
+        num = num / 58n;
+        out = B58_ALPHABET[rem] + out;
+      }
+      return "1".repeat(zeros) + out;
+    }
+
+    function getSolanaProvider() {
+      if (window.solana && window.solana.isPhantom) return window.solana;
+      if (window.solflare && window.solflare.isSolflare) return window.solflare;
+      if (window.solana) return window.solana;
+      return null;
+    }
+
+    async function connectSolanaWallet() {
+      const provider = getSolanaProvider();
+      if (!provider) {
+        alert("No Solana browser wallet (Phantom / Solflare) detected. You can still audit ANY Solana Mainnet address directly below!");
+        return;
+      }
+      try {
+        const resp = await provider.connect();
+        connectedPubkey = (resp && resp.publicKey ? resp.publicKey : provider.publicKey).toString();
+        document.getElementById("connectedAddr").textContent = connectedPubkey;
+        document.getElementById("walletBanner").style.display = "block";
+        document.getElementById("btnSignOwnership").style.display = "inline-block";
+        document.getElementById("btnConnectWallet").textContent = "◎ Wallet Connected";
+      } catch (err) {
+        alert("Wallet connection cancelled: " + err.message);
+      }
+    }
+
+    async function signWalletChallenge() {
+      const provider = getSolanaProvider();
+      if (!provider || !connectedPubkey) return;
+      const msg = `Pacioli Solana Veritas Ownership Proof | Wallet: ${connectedPubkey} | UTC: ${new Date().toISOString()}`;
+      try {
+        const encoded = new TextEncoder().encode(msg);
+        const signed = await provider.signMessage(encoded, "utf8");
+        const sigBytes = signed.signature ? signed.signature : signed;
+        const sigB58 = bytesToB58(sigBytes);
+        const res = await fetch("/api/v1/verify/wallet-signature", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pubkey_b58: connectedPubkey, message_utf8: msg, signature_b58: sigB58 })
+        });
+        const data = await res.json();
+        const badge = document.getElementById("sigStatusBadge");
+        if (data.valid) {
+          badge.className = "badge-ok";
+          badge.textContent = "✓ Ed25519 RFC 8032 Verified";
+        } else {
+          badge.className = "badge-warn";
+          badge.textContent = "Signature mismatch";
+        }
+      } catch (err) {
+        alert("Signing cancelled or failed: " + err.message);
+      }
+    }
+
+    function auditConnectedWallet() {
+      if (!connectedPubkey) return;
+      document.getElementById("walletInput").value = connectedPubkey;
+      runTreasuryAudit();
+    }
+
+    function selectPreset(addr, el) {
+      document.querySelectorAll(".card:first-of-type .pill").forEach(p => p.classList.remove("active"));
+      if (el) el.classList.add("active");
+      document.getElementById("walletInput").value = addr;
+      runTreasuryAudit();
+    }
+
+    async function runTreasuryAudit() {
+      const wallet = document.getElementById("walletInput").value.trim();
+      const liab = document.getElementById("liabilitiesInput").value.trim() || "0";
+      const statusEl = document.getElementById("treasuryStatus");
+      const btn = document.getElementById("btnRunTreasury");
+      statusEl.textContent = "Querying Solana Mainnet JSON-RPC + CoinGecko exact base-10 quotes...";
+      btn.disabled = true;
+      document.getElementById("verifyBadge").textContent = "";
+
+      try {
+        const res = await fetch("/api/v1/audit/treasury", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ wallet_address: wallet, declared_liabilities_usd: liab })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Audit failed");
+
+        currentReceipt = data;
+        const st = data.statement;
+        const de = st.pacioli_double_entry;
+        const rk = st.risk_analytics;
+        const at = data.cryptographic_attestation;
+
+        document.getElementById("apiModeBadge").textContent = `CoinGecko (${st.coingecko_api_mode}) · Slot #${st.solana_slot}`;
+        document.getElementById("kpiAssets").textContent = "$" + Number(de.total_assets_usd.decimal).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+        document.getElementById("kpiAssetsFrac").textContent = "Q = " + de.total_assets_usd.exact_fraction.slice(0, 38) + (de.total_assets_usd.exact_fraction.length > 38 ? "…" : "");
+        document.getElementById("kpiEquity").textContent = "$" + Number(de.net_equity_usd.decimal).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+        document.getElementById("kpiResidual").textContent = `Residual: ${de.exact_residual} (${de.conservation_residual_zero ? "CONSERVED" : "BROKEN"})`;
+        document.getElementById("kpiHhi").textContent = rk.hhi_concentration_index_0_to_10000.decimal;
+        document.getElementById("kpiTier").textContent = rk.concentration_tier;
+        document.getElementById("kpiSlot").textContent = "#" + st.solana_slot.toLocaleString();
+        document.getElementById("kpiDrift").textContent = "IEEE-754 Drift Exposed: $" + rk.ieee754_float_drift_benchmark.absolute_ieee754_drift_usd.decimal;
+
+        const tbody = document.getElementById("positionsBody");
+        tbody.innerHTML = "";
+        for (const p of st.positions) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${escHtml(p.symbol)}</strong></td>
+            <td class="mono">${escHtml(p.raw_atomic_units)}</td>
+            <td class="mono">${escHtml(p.exact_quantity.decimal)}</td>
+            <td class="mono">$${escHtml(p.coingecko_price_usd.decimal)}</td>
+            <td class="mono">$${escHtml(p.exact_value_usd.decimal)}</td>
+            <td class="mono" title="${escHtml(p.portfolio_weight.exact_fraction)}">${(Number(p.portfolio_weight.decimal) * 100).toFixed(2)}%</td>
+            <td class="mono">${escHtml(p.slippage_footprint_bps_of_24h_vol)} bps</td>
+          `;
+          tbody.appendChild(tr);
+        }
+
+        document.getElementById("receiptHashes").innerHTML =
+          `<strong>RFC 6962 Merkle Root:</strong> ${escHtml(st.rfc6962_merkle_root)}<br>` +
+          `<strong>Notary Ed25519 (Solana b58):</strong> ${escHtml(at.notary_pubkey_solana_b58)}<br>` +
+          `<strong>Compact MTC (${escHtml(at.compact_mtc_bytes)} bytes):</strong> ${escHtml(at.compact_mtc_token)}`;
+
+        document.getElementById("treasuryResult").style.display = "block";
+        statusEl.textContent = `Audited ${st.positions_count} on-chain asset(s) at UTC ${st.timestamp_utc} with zero IEEE-754 floats.`;
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function verifyCurrentReceipt() {
+      if (!currentReceipt) return;
+      const res = await fetch("/api/v1/verify/receipt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ receipt: currentReceipt })
+      });
+      const v = await res.json();
+      const badge = document.getElementById("verifyBadge");
+      if (v.verified) {
+        badge.className = "badge-ok";
+        badge.textContent = "✓ 6/6 Checks Verified (Zero-Float · JCS · Ed25519 · MTC · Merkle · Double-Entry)";
+      } else {
+        badge.className = "badge-warn";
+        badge.textContent = "Verification failed";
+      }
+    }
+
+    function downloadReceipt() {
+      if (!currentReceipt) return;
+      const blob = new Blob([JSON.stringify(currentReceipt, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `pacioli-solana-receipt-${currentReceipt.statement.solana_slot}.json`;
+      a.click();
+    }
+
+    async function runDexAudit(coinId, el) {
+      document.querySelectorAll("#dexPills .pill").forEach(p => p.classList.remove("active"));
+      if (el) el.classList.add("active");
+      const statusEl = document.getElementById("dexStatus");
+      statusEl.textContent = `Fetching CoinGecko global VWAP & Solana DEX pool reserves for '${coinId}'...`;
+      try {
+        const res = await fetch(`/api/v1/audit/dex-spread?coin_id=${encodeURIComponent(coinId)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "DEX audit failed");
+        const au = data.statement.audit;
+        const dx = au.solana_dex_cross_check;
+
+        document.getElementById("dexSpot").textContent = "$" + au.coingecko_spot_usd.decimal;
+        document.getElementById("dexVol").textContent = `24h Vol: $${Number(au.coingecko_24h_volume_usd.decimal).toLocaleString()} · Verdict: ${au.verdict}`;
+        if (dx.dex_price_usd) {
+          document.getElementById("dexPoolPrice").textContent = "$" + dx.dex_price_usd.decimal;
+          document.getElementById("dexSpread").textContent = `Spread: ${dx.spot_dex_spread_bps.decimal} bps · Reserve: $${Number(dx.pool_reserve_usd.decimal).toLocaleString()}`;
+        } else {
+          document.getElementById("dexPoolPrice").textContent = "Global Spot Verified";
+          document.getElementById("dexSpread").textContent = dx.note || "";
+        }
+        document.getElementById("dexMeta").innerHTML =
+          `<strong>Pool:</strong> ${escHtml(dx.pool_name || dx.pool_address)} · <strong>Turnover:</strong> ${escHtml(au.volume_to_mcap_turnover.decimal)}<br>` +
+          `<strong>Ed25519 Receipt Sig:</strong> ${escHtml(data.cryptographic_attestation.ed25519_signature_b58.slice(0, 56))}…`;
+        document.getElementById("dexResult").style.display = "block";
+        statusEl.textContent = `Cross-verified ${au.symbol} (${au.coin_id}) at ${data.statement.timestamp_utc}.`;
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      }
+    }
+
+    async function probeMcpTools() {
+      const out = document.getElementById("mcpOutput");
+      out.textContent = "Calling POST /mcp (tools/list)...";
+      const res = await fetch("/mcp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} })
+      });
+      const data = await res.json();
+      out.textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function probeFloatDrift() {
+      const out = document.getElementById("mcpOutput");
+      out.textContent = "Computing 24-hop exact rational Q vs IEEE-754 float64 drift...";
+      const res = await fetch("/api/v1/audit/float-drift?atomic_lamports=987654321098765&decimals=9&spot_price_usd=187.43192837&rebalance_hops=24");
+      const data = await res.json();
+      out.textContent = JSON.stringify(data, null, 2);
+    }
+
+    // Auto-load live DEX spread on open
+    window.addEventListener("DOMContentLoaded", () => {
+      runDexAudit("solana", document.querySelector("#dexPills .pill"));
+    });
+  </script>
+</body>
+</html>
