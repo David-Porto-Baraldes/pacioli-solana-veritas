@@ -13,6 +13,8 @@
 > - **🌐 Live Production Dashboard:** https://pacioli-solana-veritas-952479300704.europe-west1.run.app
 > - **🤖 Live Streamable HTTP MCP Server:** `https://pacioli-solana-veritas-952479300704.europe-west1.run.app/mcp` (`/.well-known/mcp.json`)
 
+![Pacioli Solana & CoinGecko Veritas — Live Mainnet Treasury & DEX Audit](./docs/dashboard-live-mainnet.png)
+
 ---
 
 ## 🎯 The Problem: Silent IEEE-754 Floating-Point Drift & Unverified Analytics in DeFi / AI
